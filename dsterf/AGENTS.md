@@ -1,0 +1,7 @@
+# DSTERF reference verification
+
+Phase 4 in `app/src/main/cpp/phase1_solver.cpp` ports Reference LAPACK DSTERF and the needed DLAE2, DLANST 'M', DLAPY2, DLAMCH 'E'/'S'/'O', DLASCL and DLASRT routines. Keep operations, operands and evaluation order intact. Structured loops, zero-based indexing, spans and constexpr DLAMCH are established. Negative span lengths are unrepresentable. Keep DLASCL's logged `[[unlikely]]` validation return and avoid replacing it with undefined behavior.
+
+For Phase 4 or relevant floating-point build changes, run `dsterf/production_harness/run.sh` from the repository root and require 185/185 bit-identical cases against gfortran Reference LAPACK. The harness must compile the production solver for AArch64 with `-ffp-contract=off`. Ordinary device residual checks are too coarse for this contract. `claude_intermediate_code/` exercises a historical standalone port and cannot establish production equivalence.
+
+Prerequisites are Python 3, gfortran, NDK Clang, and `qemu-aarch64-static`. Set `NDK` to the local LLVM prebuilt toolchain directory containing `bin/clang++`. The script's fallback is workstation-specific. `QCPU` optionally selects the QEMU CPU model. The production driver currently has an absolute include pointing to the pre-archive checkout. Correct or otherwise resolve it before relying on results from this checkout and verify that it compiles this tree's solver. The harness writes generated files under `production_harness/`.
