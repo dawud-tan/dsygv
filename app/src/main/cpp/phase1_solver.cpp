@@ -230,11 +230,11 @@ public:
     }
 
     [[nodiscard]] DSpan operator[](int i) {
-        return DSpan(buf_.data() + static_cast<std::size_t>(i) * cols_, cols_);
+        return {buf_.data() + static_cast<std::size_t>(i) * cols_, static_cast<std::size_t>(cols_)};
     }
 
     [[nodiscard]] CSpan operator[](int i) const {
-        return CSpan(buf_.data() + static_cast<std::size_t>(i) * cols_, cols_);
+        return {buf_.data() + static_cast<std::size_t>(i) * cols_, static_cast<std::size_t>(cols_)};
     }
 
     [[nodiscard]] double &operator[](int i, int j) {
@@ -268,7 +268,7 @@ public:
     }
 };
 
-[[nodiscard]] static Mat matZeros(int n) { return Mat(n, n, 0.0); }
+[[nodiscard]] static Mat matZeros(int n) { return {n, n, 0.0}; }
 
 // ---------------------------------------------------------------------------
 // Hot-loop kernels: three ISA paths, chosen once at library load.
@@ -538,7 +538,7 @@ static void panelOuterSve(RowsIn Apanel, RowsIn Bpanel,
                           int K, RowsOut Cout, bool accumulate) {
     const int M = isize(Apanel), N = isize(Bpanel);
     if (panelOuterTrivial(M, N, K, Cout, accumulate)) return;
-    const uint64_t KN = (uint64_t) K;
+    const auto KN = (uint64_t) K;
     const uint64_t vl = svcntd();
     const svbool_t all = svptrue_b64();
     for (int i = 0; i < M; i++) {
@@ -975,7 +975,7 @@ struct PanelScratch {
         buf.resize((size_t) m * (size_t) n);
         crow.resize((size_t) m);
         for (int i = 0; i < m; i++) crow[i] = buf.data() + (size_t) i * (size_t) n;
-        return RowsOut(crow);
+        return {crow};
     }
 };
 
@@ -1520,8 +1520,8 @@ namespace lapack_port {
 
     static constexpr bool lsame(char ca, char cb) {
         if (ca == cb) return true;
-        unsigned char inta = static_cast<unsigned char>(ca);
-        unsigned char intb = static_cast<unsigned char>(cb);
+        auto inta = static_cast<unsigned char>(ca);
+        auto intb = static_cast<unsigned char>(cb);
         if (inta >= 97 && inta <= 122) inta = static_cast<unsigned char>(inta - 32);
         if (intb >= 97 && intb <= 122) intb = static_cast<unsigned char>(intb - 32);
         return inta == intb;
@@ -2154,7 +2154,7 @@ namespace lapack_port {
             y[i] = ((double) (st & 0xFFFFFFu) / (double) 0x800000u) - 1.0; // [-1, 1)
         }
         double mag = dotProduct(y, y);
-        if (!(mag > 1e-300)) std::fill(y.begin(), y.end(), 1.0); // cannot happen; cheap guard
+        if (mag <= 1e-300) std::fill(y.begin(), y.end(), 1.0); // cannot happen; cheap guard
     }
     double scale = 1.0;
     for (double v: d0) scale = std::max(scale, std::fabs(v));
@@ -2164,7 +2164,7 @@ namespace lapack_port {
         for (int i = 0; i < n; i++) a[i] = d0[i] - lambda;
         Vec x = thomasSolveRegularized(a, e, y, epsAbs);
         double norm = std::sqrt(dotProduct(x, x));
-        if (!(norm > 1e-300)) break; // degenerate solve; keep the last good y
+        if (norm <= 1e-300) break; // degenerate solve; keep the last good y
         for (double &v: x) v /= norm;
         y = x;
     }

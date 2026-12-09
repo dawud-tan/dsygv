@@ -1,5 +1,6 @@
 package com.dawud.mpmrbench
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -244,11 +245,18 @@ class StructureView(context: Context) : View(context) {
                     val left = (a + b - it.width) / 2
                     val right = left + it.width
                     val points = endQuad(left, right, y, lo + it.sill, lo + it.sill + it.height)
-                    val color = if (it.sill == 0.0) Color.rgb(107, 80, 65) else Color.rgb(64, 97, 113)
+                    val color =
+                        if (it.sill == 0.0) Color.rgb(107, 80, 65) else Color.rgb(64, 97, 113)
                     Surface(points, color)
                 }
                 val points = endQuad(a, b, y, lo, hi)
-                exterior.add(Surface(if (reverse) points.asReversed() else points, wallColor, insert))
+                exterior.add(
+                    Surface(
+                        if (reverse) points.asReversed() else points,
+                        wallColor,
+                        insert
+                    )
+                )
             }
             for ((a, b) in listOf(xs.first() to ridge, ridge to xs.last())) {
                 val gable = listOf(vertex(a, y, hi), vertex(b, y, hi), roofVertex(ridge, y))
@@ -259,18 +267,24 @@ class StructureView(context: Context) : View(context) {
         for (x in listOf(xs.first(), xs.last())) for (j in 0 until ys.lastIndex) {
             val a = ys[j]
             val b = ys[j + 1]
-            val points = listOf(vertex(x, a, lo), vertex(x, b, lo), vertex(x, b, hi), vertex(x, a, hi))
+            val points =
+                listOf(vertex(x, a, lo), vertex(x, b, lo), vertex(x, b, hi), vertex(x, a, hi))
             exterior.add(Surface(if (x == xs.first()) points.asReversed() else points, sideColor))
         }
 
         for ((a, b) in listOf(xs.first() - overhang to ridge, ridge to xs.last() + overhang)) {
             val clearStrip = a < xs.first()
             val breaks = listOf(ys.first() - overhang) + ys +
-                listOfNotNull(8.45.takeIf { clearStrip }, 9.15.takeIf { clearStrip }) +
-                listOf(ys.last() + overhang)
+                    listOfNotNull(8.45.takeIf { clearStrip }, 9.15.takeIf { clearStrip }) +
+                    listOf(ys.last() + overhang)
             for ((start, end) in breaks.sorted().zipWithNext()) {
                 val color = if (clearStrip && start == 8.45) clearColor else roofColor
-                val points = listOf(roofVertex(a, start), roofVertex(b, start), roofVertex(b, end), roofVertex(a, end))
+                val points = listOf(
+                    roofVertex(a, start),
+                    roofVertex(b, start),
+                    roofVertex(b, end),
+                    roofVertex(a, end)
+                )
                 exterior.add(Surface(points, color))
             }
         }
@@ -482,6 +496,7 @@ class StructureView(context: Context) : View(context) {
     private var dragged = false
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
 
+    @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(ev: MotionEvent): Boolean {
         scaleDetector.onTouchEvent(ev)
         when (ev.actionMasked) {

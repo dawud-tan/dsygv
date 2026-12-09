@@ -1,5 +1,6 @@
 package com.dawud.mpmrbench
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
@@ -17,8 +18,8 @@ import griyasakha.Assembler
 import griyasakha.Assessment
 import griyasakha.BoqWorkbook
 import griyasakha.CQC
-import griyasakha.DesignVariant
 import griyasakha.DOF_PER_NODE
+import griyasakha.DesignVariant
 import griyasakha.Eigenpair
 import griyasakha.ExteriorConcept
 import griyasakha.GeometryBuilder
@@ -78,6 +79,7 @@ class MainActivity : Activity() {
         "$label FAILED: ${e::class.java.simpleName}\n${e.message}"
     }
 
+    @SuppressLint("SetTextI18n")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -256,6 +258,7 @@ class MainActivity : Activity() {
         showMode()
     }
 
+    @SuppressLint("SetTextI18n")
     private fun showMode() {
         val m = modes[current]
         view.setMode(m.phi)
@@ -378,6 +381,7 @@ class MainActivity : Activity() {
         const val NARROW_COLS = 44
     }
 
+    @SuppressLint("SetTextI18n")
     private fun runAnalysis(): String = buildString {
         val (nodes, fullDof) = GeometryBuilder.build(grid)
         val asm = Assembler.assemble(grid, nodes, fullDof, concept)
@@ -385,7 +389,14 @@ class MainActivity : Activity() {
         val red = GuyanReduction.reduce(asm.K, asm.M, DOF_PER_NODE, MASTER_DOF_PER_NODE)
         appendLine("Concept study · drawing and load assumptions")
         appendLine("15° sheet-metal gable · 250 mm overhang")
-        appendLine("Roof: ${"%.1f".format(Locale.ROOT, ExteriorConcept.roofArea(grid))} m² sloped area")
+        appendLine(
+            "Roof: ${
+                "%.1f".format(
+                    Locale.ROOT,
+                    ExteriorConcept.roofArea(grid)
+                )
+            } m² sloped area"
+        )
         appendLine("15 kg/m² assumed assembly mass on slope.")
         appendLine("Roof diaphragm stiffness is omitted.")
         appendLine("Opened AAC bays: net masonry mass; zero")
